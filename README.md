@@ -2,7 +2,9 @@
 
 **A website consistency checker for SaaS teams.** When a homepage promises 14 days free and the pricing page offers 30, GapScout puts the conflicting quotes side by side and helps the owner fix the copy.
 
-**[Try the interactive demo →](https://tirth262830.github.io/gapscout-demo/)** · No account, API key or installation required.
+**[Try the interactive demo →](https://tirth262830.github.io/gapscout-demo/)** · [Watch the 60-second walkthrough](https://tirth262830.github.io/gapscout-demo/walkthrough.mp4)
+
+No account, API key or installation required.
 
 [![The GapScout demo comparing a 14-day trial with a 30-day trial](preview.png)](https://tirth262830.github.io/gapscout-demo/)
 
@@ -26,6 +28,16 @@ The examples come from a reproducible scan of Parcelly, a generated eight-page s
 | Fix | A person picks the intended value. The engine locates it in source, changes only that value and checks the revised sample pages. |
 
 The page replays these precomputed results locally. It cannot scan a URL or change any repository. It makes no requests to a model, has no analytics and forgets your choices on reload.
+
+## How I tested it
+
+I built a generator that starts with consistent plan data, plants contradictions and keeps the answer key. It also includes legitimate differences such as monthly versus annual prices. The scanner replays recorded model responses so changes to the comparison logic can be tested against the same inputs.
+
+On the ten-site synthetic regression suite, GapScout found **109 of 110 planted issues** across both tiers. **97 of 97 verified findings** matched the answer key. A separate “possible” tier contained 23 correct findings out of 25. Several findings can point to the same planted issue, so those counts measure different things.
+
+These results describe generated pages. Measuring precision on real websites still requires independent human review.
+
+I also tested the demo offline in Chromium at 320, 390, 768 and 1360 pixels, including both choices for each finding, undo and reset.
 
 ## Try it offline
 
