@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GapScout · Interactive website audit</title>
+    <meta
+      name="description"
+      content="Find a mismatch between two pages, compare the evidence and preview a fix. Explore three findings from a reproducible GapScout scan of a fictional website."
+    />
+    <meta name="theme-color" content="#f7f5ef" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='3' width='19' height='22' rx='3' fill='white' stroke='%231b211f' stroke-width='3'/%3E%3Crect x='11' y='9' width='20' height='22' rx='3' fill='%23cb3c21'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --paper: #f7f5ef;
+        --card: #fffefb;
+        --ink: #1e2421;
+        --faint: #646660;
+        --line: #dcdad0;
+        --red: #b9341c;
+        --soft: #ffdbcb;
+        --green: #186744;
+        --mint: #e1f1e7;
+        --serif: Georgia, "Times New Roman", serif;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+        touch-action: manipulation;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+        background: none;
+        padding: 0;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #986509;
+        outline-offset: 4px;
+      }
+      button:hover:not(:disabled),
+      a:hover {
+        color: var(--red);
+      }
+      a {
+        text-underline-offset: 3px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      blockquote {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        font-weight: normal;
+        letter-spacing: -0.04em;
+        line-height: 1.1;
+      }
+      .wrap {
+        width: min(1120px, 91%);
+        margin: auto;
+      }
+      .flex,
+      .nav,
+      header,
+      .brand,
+      .between,
+      .chip,
+      .page,
+      .btn,
+      footer,
+      .action,
+      .link {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .between,
+      header,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        min-height: 76px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font: bold 26px var(--serif);
+        letter-spacing: -1px;
+      }
+      .brand svg {
+        width: 31px;
+        height: 31px;
+      }
+      .nav {
+        gap: 25px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .link svg,
+      .btn svg,
+      .page svg {
+        width: 17px;
+        height: 17px;
+        flex: none;
+      }
+      .eyebrow,
+      .chip,
+      .path,
+      .ordinal {
+        font: 600 11.5px/1.4 var(--mono);
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      .pill {
+        font:
+          500 12px/1.2 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        letter-spacing: 0;
+        color: #535850;
+        padding: 5px 9px;
+        border-radius: 6px;
+        border: 1px solid #d2d0c7;
+        margin-left: 6px;
+      }
+      .hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 44px 0 38px;
+        gap: 20px;
+      }
+      .hero .eyebrow {
+        color: var(--faint);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .hero .eyebrow:before {
+        content: "";
+        width: 18px;
+        height: 2px;
+        background: var(--red);
+      }
+      h1 {
+        font-size: clamp(45px, 5vw, 68px);
+        letter-spacing: -0.06em;
+        margin: 12px 0 13px;
+      }
+      h1 em {
+        color: var(--red);
+        font-weight: normal;
+      }
+      .hero p {
+        color: #515650;
+        max-width: 610px;
+        font-size: 17px;
+      }
+      .art {
+        flex: none;
+        width: 29%;
+        max-width: 315px;
+        transform: rotate(-3deg);
+        margin-right: 1%;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+      aside {
+        padding-top: 8px;
+      }
+      aside .between {
+        padding: 0 2px;
+      }
+      #count {
+        font: 13px var(--mono);
+        color: var(--faint);
+      }
+      .track {
+        height: 4px;
+        background: #e0ded5;
+        border-radius: 3px;
+        margin: 14px 0 19px;
+        overflow: hidden;
+      }
+      #progress {
+        background: var(--green);
+        height: 100%;
+        width: 0;
+      }
+      #cases {
+        display: grid;
+        gap: 7px;
+      }
+      .case {
+        text-align: left;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 14px;
+        border: 1px solid transparent;
+        padding: 17px 13px;
+        border-radius: 12px;
+        width: 100%;
+      }
+      .case[aria-current="true"] {
+        background: var(--ink);
+        color: white;
+        box-shadow: 0 4px 8px #22190510;
+      }
+      .case:not([aria-current="true"]):hover {
+        background: #eeece5;
+      }
+      .case[aria-current="true"]:hover {
+        color: white;
+      }
+      .case .num {
+        align-self: start;
+        color: var(--faint);
+        font: 13px var(--mono);
+        padding-top: 3px;
+      }
+      .case span span {
+        display: block;
+        font: 13px var(--mono);
+        margin-top: 5px;
+        color: var(--faint);
+      }
+      .case[aria-current="true"] :is(.num, span span) {
+        color: #d3d5cb;
+      }
+      .case b {
+        font-size: 15.5px;
+        font-weight: 600;
+      }
+      .case svg {
+        width: 18px;
+        height: 18px;
+      }
+      .case .done {
+        color: var(--green);
+      }
+      .case[aria-current="true"] .done {
+        color: #96e3b9;
+      }
+      .meta {
+        margin: 22px 0 0;
+        padding: 18px 4px 0;
+        border-top: 1px solid var(--line);
+        color: var(--faint);
+        font-size: 13px;
+        line-height: 1.65;
+      }
+      .meta strong {
+        display: block;
+        color: var(--ink);
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid #d6d3c8;
+        border-radius: 17px;
+        box-shadow:
+          0 2px 3px #39332307,
+          0 14px 38px #39332306;
+        min-width: 0;
+      }
+      .pad {
+        padding: 27px 30px;
+      }
+      .chip {
+        color: var(--green);
+        background: var(--mint);
+        border-radius: 5px;
+        gap: 6px;
+        padding: 5px 9px;
+        font-size: 11px;
+        letter-spacing: 0.055em;
+      }
+      .chip svg {
+        width: 15px;
+        height: 15px;
+      }
+      .ordinal {
+        font-weight: 400;
+        color: var(--faint);
+      }
+      h2 {
+        font-size: clamp(29px, 3vw, 39px);
+        margin: 16px 0 9px;
+      }
+      h2:focus {
+        outline: none;
+      }
+      .desc {
+        font-size: 15px;
+        color: var(--faint);
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 23px;
+      }
+      .choice {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 18px;
+        background: #faf9f5;
+      }
+      .page {
+        font: 13px var(--mono);
+        color: #535953;
+        overflow-wrap: anywhere;
+      }
+      .page svg {
+        color: var(--ink);
+      }
+      blockquote {
+        text-wrap: balance;
+        font: 23px/1.35 var(--serif);
+        letter-spacing: -0.02em;
+        padding: 18px 0 22px;
+        flex: 1;
+      }
+      mark {
+        background: var(--soft);
+        color: #76200e;
+        border-radius: 3px;
+        padding: 0 2px;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+      .btn {
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        border: 1px solid #c3c3bb;
+        padding: 10px 16px;
+        background: var(--card);
+        min-height: 43px;
+      }
+      .btn:hover:not(:disabled) {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: white;
+      }
+      .btn.primary {
+        background: var(--red);
+        border-color: var(--red);
+        color: white;
+      }
+      .btn.primary:hover {
+        background: #942811;
+        border-color: #942811;
+      }
+      .extra {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin: 16px 0 0;
+        font-size: 14px;
+        color: var(--faint);
+      }
+      .extra .path {
+        white-space: nowrap;
+        color: var(--green);
+        letter-spacing: 0.02em;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding: 0 30px;
+      }
+      summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        list-style: none;
+        font-weight: 550;
+        font-size: 14px;
+        cursor: pointer;
+        padding: 17px 0;
+        color: #414741;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary:after {
+        content: "+";
+        font: 20px var(--mono);
+        margin-left: auto;
+      }
+      details[open] summary:after {
+        content: "−";
+      }
+      summary svg {
+        width: 17px;
+        height: 17px;
+      }
+      .detail {
+        padding-bottom: 22px;
+        font-size: 15px;
+        color: #494f49;
+        overflow-wrap: anywhere;
+      }
+      .detail b {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--ink);
+      }
+      .detail p + p {
+        margin-top: 18px;
+      }
+      .diff {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        overflow: hidden;
+        font: 14px/1.55 var(--mono);
+        margin: 19px 0 0;
+      }
+      .diff div {
+        padding: 9px 15px;
+        background: #f5f3ec;
+        color: #535953;
+      }
+      .diff code {
+        display: flex;
+        gap: 14px;
+        font: inherit;
+        padding: 10px 15px;
+        background: #fff0e9;
+        color: #922c19;
+      }
+      .diff code + code {
+        background: var(--mint);
+        color: #115338;
+      }
+      .action {
+        justify-content: space-between;
+        margin-top: 22px;
+        flex-wrap: wrap;
+        font-size: 14px;
+        font-weight: 550;
+      }
+      .checked {
+        margin-top: 21px;
+        display: grid;
+        gap: 10px;
+      }
+      .checked p {
+        display: flex;
+        gap: 13px;
+        align-items: baseline;
+        font-size: 15px;
+      }
+      .checked b {
+        min-width: 88px;
+        color: var(--green);
+        font: 13px var(--mono);
+      }
+      .checked mark {
+        background: var(--mint);
+        color: var(--green);
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin: 38px 0 22px;
+        padding-top: 18px;
+        font-size: 13px;
+        color: var(--faint);
+        flex-wrap: wrap;
+      }
+      footer a {
+        white-space: nowrap;
+      }
+      dialog {
+        background: var(--card);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        padding: 30px;
+        width: min(560px, 92%);
+        max-height: 90vh;
+        border-radius: 16px;
+        box-shadow: 0 35px 100px #0002;
+      }
+      dialog::backdrop {
+        background: #151a16aa;
+      }
+      dialog h2 {
+        margin: 0;
+        font-size: 31px;
+      }
+      dialog button {
+        font-size: 27px;
+        width: 40px;
+      }
+      dialog p {
+        margin-top: 18px;
+        color: #464b45;
+        font-size: 15px;
+      }
+      dialog b {
+        color: var(--ink);
+      }
+      dialog code {
+        font: 14px var(--mono);
+      }
+      @media (max-width: 940px) {
+        .art {
+          width: 23%;
+        }
+        .hero {
+          padding: 32px 0;
+        }
+        .workspace {
+          grid-template-columns: 1fr;
+          gap: 17px;
+        }
+        #cases {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .case {
+          padding: 11px 12px;
+          gap: 9px;
+        }
+        .case svg:not(.done) {
+          display: none;
+        }
+        .meta {
+          display: none;
+        }
+        .track {
+          margin: 9px 0 12px;
+        }
+        aside {
+          padding-top: 0;
+        }
+      }
+      @media (max-width: 670px) {
+        .wrap {
+          width: 92%;
+        }
+        header {
+          min-height: 64px;
+        }
+        .nav {
+          gap: 15px;
+          font-size: 13px;
+        }
+        .link {
+          gap: 5px;
+        }
+        .brand {
+          font-size: 22px;
+          gap: 6px;
+        }
+        .brand svg {
+          width: 26px;
+        }
+        .pill,
+        .art,
+        .case .num,
+        .nav .helpicon {
+          display: none;
+        }
+        .hero {
+          padding: 27px 0 23px;
+        }
+        .hero .eyebrow {
+          font-size: 10px;
+          letter-spacing: 0.045em;
+        }
+        .hero p {
+          font-size: 15px;
+        }
+        h1 em {
+          display: inline-block;
+        }
+        h1 {
+          font-size: clamp(35px, 9.8vw, 49px);
+          line-height: 1.02;
+          margin: 11px 0;
+        }
+        .case {
+          padding: 11px 3px;
+          display: flex;
+          justify-content: center;
+          text-align: center;
+          border-radius: 8px;
+          gap: 3px;
+        }
+        .case b {
+          font-size: 13px;
+        }
+        .case span span {
+          font: 11px/1.4 var(--mono);
+          margin-top: 3px;
+        }
+        .case .done {
+          display: none;
+        }
+        #cases {
+          gap: 3px;
+        }
+        .workspace {
+          gap: 14px;
+        }
+        .pad {
+          padding: 18px 16px;
+        }
+        .chip {
+          font-size: 10px;
+        }
+        .ordinal {
+          font-size: 10px;
+        }
+        h2 {
+          font-size: 28px;
+          margin: 14px 0 7px;
+        }
+        .desc,
+        .extra {
+          font-size: 14px;
+        }
+        .compare {
+          grid-template-columns: 1fr;
+          gap: 11px;
+          margin-top: 16px;
+        }
+        .choice {
+          padding: 14px;
+        }
+        blockquote {
+          font-size: 20px;
+          padding: 11px 0 13px;
+        }
+        .page {
+          font-size: 12px;
+        }
+        .extra {
+          flex-wrap: wrap;
+          gap: 4px 10px;
+        }
+        details {
+          padding: 0 16px;
+        }
+        .diff {
+          font-size: 12px;
+        }
+        .diff code {
+          gap: 7px;
+          padding: 9px;
+        }
+        .checked p {
+          display: block;
+        }
+        .checked b {
+          display: block;
+          margin-bottom: 3px;
+        }
+        footer {
+          margin-top: 24px;
+          gap: 8px;
+        }
+        dialog {
+          padding: 22px;
+        }
+        .action .btn {
+          padding: 10px 12px;
+        }
+      }
+      @media (max-width: 370px) {
+        .case span span {
+          font-size: 10px;
+        }
+        .case b {
+          font-size: 12px;
+        }
+        .nav {
+          gap: 11px;
+        }
+        .nav svg {
+          display: none;
+        }
+        .action {
+          gap: 17px;
+        }
+        .action .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="doc" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4" /></symbol>
+      <symbol id="seal" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6" /></symbol>
+    </svg>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="2" y="3" width="19" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2.5" />
+            <rect x="11" y="9" width="20" height="22" rx="3" fill="#c83a21" />
+            <path d="M16 17h10m-10 5h7" stroke="white" stroke-width="2" stroke-linecap="round" /></svg
+          >GapScout<span class="pill">Interactive demo</span>
+        </div>
+        <div class="nav">
+          <button class="link" id="help">
+            <svg
+              class="helpicon"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="M12 11v6m0-10v2" /></svg
+            >How it works
+          </button>
+          <button class="link" id="reset">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 5v6h6M4 11a8 8 0 1 1 2 7" /></svg
+            >Reset
+          </button>
+        </div>
+      </header>
+      <main>
+        <section class="hero">
+          <div>
+            <div class="eyebrow">Sample audit &nbsp; / &nbsp; Parcelly · fictional site</div>
+            <h1>One website. <em>Two answers.</em></h1>
+            <p>
+              GapScout finds conflicting claims across a website. Compare the exact quotes, choose which value to keep
+              and preview the fix.
+            </p>
+          </div>
+          <svg class="art" viewBox="0 0 330 178" fill="none" aria-hidden="true">
+            <defs>
+              <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse">
+                <circle cx="1.5" cy="1.5" r="1.25" fill="#d4d0c4" />
+              </pattern>
+              <g id="sheet">
+                <rect x="3" y="5" width="133" height="112" rx="7" fill="#e2dfd4" />
+                <rect width="133" height="112" rx="7" fill="#fffefb" stroke="#272d27" stroke-width="1.8" />
+                <path d="M0 20h133" stroke="#272d27" stroke-width="1.5" />
+                <path d="M11 10h.1m7 0h.1m7 0h.1" stroke="#272d27" stroke-width="3" stroke-linecap="round" />
+                <path d="M15 36h43m-43 8h65m-65 48h80" stroke="#d1cfc5" stroke-width="3" stroke-linecap="round" />
+                <path d="M13 57l103-2v25L13 82z" fill="#ffdbcb" />
+              </g>
+            </defs>
+            <rect width="320" height="150" y="14" fill="url(#dots)" />
+            <g transform="translate(12 26) rotate(-6 66 56)">
+              <use href="#sheet" />
+              <text
+                id="artA"
+                fill="#8e2d1b"
+                x="64"
+                y="74"
+                font-family="Georgia,serif"
+                font-weight="bold"
+                font-size="19"
+                text-anchor="middle"
+              ></text>
+            </g>
+            <g transform="translate(182 35) rotate(9 66 56)">
+              <use href="#sheet" />
+              <text
+                id="artB"
+                fill="#8e2d1b"
+                x="64"
+                y="74"
+                font-family="Georgia,serif"
+                font-weight="bold"
+                font-size="19"
+                text-anchor="middle"
+              ></text>
+            </g>
+            <path
+              d="M80 114c0 59 89 70 91 11 2-39-45-20-15 6 23 21 74 14 86-11m-11 4 12-6 3 12"
+              stroke="#bd391f"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2.6"
+            />
+            <circle id="badge" cx="163" cy="75" r="23" fill="#bc351e" stroke="#f7f5ef" stroke-width="4" />
+            <text id="sign" x="163" y="83" fill="white" font-family="Georgia,serif" font-size="29" text-anchor="middle">
+              ≠
+            </text>
+          </svg>
+        </section>
+        <div class="workspace">
+          <aside>
+            <div class="between"><span class="eyebrow">Findings</span><span id="count" role="status"></span></div>
+            <div class="track"><div id="progress"></div></div>
+            <nav id="cases" aria-label="Sample findings"></nav>
+            <div id="meta" class="meta"></div>
+          </aside>
+          <section id="panel" class="panel" aria-labelledby="question"></section>
+        </div>
+      </main>
+      <footer>
+        <span>Runs entirely in your browser. Changes stay in this demo.</span
+        ><a href="https://github.com/Tirth262830/gapscout-demo" rel="noopener noreferrer" target="_blank"
+          >View demo on GitHub ↗</a
+        >
+      </footer>
+    </div>
+    <dialog id="about" aria-labelledby="aboutTitle">
+      <div class="between">
+        <h2 id="aboutTitle">How GapScout works</h2>
+        <button aria-label="Close" id="close">×</button>
+      </div>
+      <p id="aboutScan"></p>
+      <p>
+        <b>01 &nbsp; Find the claims.</b> A model extracts prices, limits and terms. Code confirms that each quote
+        appears on its page and contains the claimed value.
+      </p>
+      <p>
+        <b>02 &nbsp; Compare like with like.</b> The engine compares values for the same subject. A second model can
+        reject a mismatch when context explains it, such as monthly versus annual billing.
+      </p>
+      <p>
+        <b>03 &nbsp; Let a person decide.</b> The site owner picks the intended value. GapScout locates the quote in
+        source, changes only the value and can open a pull request for review.
+      </p>
+      <p>
+        <b>About this demo.</b> The scan and both edits for each finding were checked in advance using the engine and
+        recorded model answers. The browser shows those results locally. It never contacts a model, modifies a
+        repository or saves your choices.
+      </p>
+    </dialog>
+    <noscript>Enable JavaScript to explore the saved scan and compare edits.</noscript>
+    <!-- prettier-ignore -->
+    <script id="report" type="application/json">{"name":"Parcelly","pages":8,"claims":82,"findings":12,"examples":[{"kind":"trial","sources":[{"page":"/","file":"index.html","line":3,"quote":"Start your 14-day free trial.","value":14,"after":"Start your 30-day free trial."},{"page":"/pricing","file":"pricing.html","line":3,"quote":"Every paid plan comes with a 30-day free trial.","value":30,"after":"Every paid plan comes with a 14-day free trial."},{"page":"/faq","file":"faq.html","line":3,"quote":"The trial lasts 30 days on any plan.","value":30,"after":"The trial lasts 14 days on any plan."}],"values":[14,30],"rule":"Same subject (trial), values that cannot both be true: 14 days on / vs 30 days on /pricing","reason":"The home page offers a 14-day free trial, while the pricing page says every paid plan has a 30-day free trial, and the FAQ says 30 days on any plan. Nothing in the surrounding text limits the 14-day offer to a particular plan, region or promotion. The 60-day money-back guarantee is a separate thing and doesn't explain the difference."},{"kind":"price","sources":[{"page":"/","file":"index.html","line":3,"quote":"Scale starts at $69/month.","value":69,"after":"Scale starts at $72/month."},{"page":"/pricing","file":"pricing.html","line":3,"quote":"$72 per month","value":72,"after":"$69 per month"},{"page":"/faq","file":"faq.html","line":3,"quote":"Scale is $69 per month","value":69,"after":"Scale is $72 per month"}],"values":[69,72],"rule":"Same subject (price · scale · month · usd), values that cannot both be true: at least 69 USD on / vs 72 USD on /pricing","reason":"The home page says \"Scale starts at $69/month\", while the pricing page lists Scale at $72 per month, or $55/month billed yearly. $69 matches neither figure, and the FAQ also says $69 per month, with the same $55 yearly price. These are two different monthly prices for the same plan."},{"kind":"refund","sources":[{"page":"/pricing","file":"pricing.html","line":3,"quote":"60-day money-back guarantee, no questions asked.","value":60,"after":"14-day money-back guarantee, no questions asked."},{"page":"/faq","file":"faq.html","line":3,"quote":"We refund any payment within 14 days of purchase.","value":14,"after":"We refund any payment within 60 days of purchase."}],"values":[60,14],"rule":"Same subject (refund), values that cannot both be true: 60 days on /pricing vs 14 days on /faq","reason":"The pricing page promises a 60-day money-back guarantee with no questions asked, while the FAQ says payments are refunded within 14 days of purchase. Neither is limited to a particular plan or billing period, so a customer asking how long they have to get a refund gets two different answers."}]}</script>
+    <script>
+      "use strict";
+      const el = (id) => document.getElementById(id);
+      const report = JSON.parse(el("report").textContent);
+      const items = report.examples;
+      const titles = {
+        trial: ["Free trial", "How long is the free trial?"],
+        price: ["Scale price", "What does Scale cost per month?"],
+        refund: ["Refunds", "How long can customers claim a refund?"],
+      };
+      const pageNames = { "/": "Homepage", "/pricing": "Pricing", "/faq": "FAQ" };
+      let current = 0;
+      let preview = null;
+      const resolved = new Map();
+      const icon = (name) =>
+        '<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#' +
+        name +
+        '"/></svg>';
+      const esc = (text) => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      const format = (kind, value) => (kind === "price" ? "$" + value : value + " days");
+      function quote(text, value) {
+        return esc(text).replace(String(value), "<mark>" + value + "</mark>");
+      }
+      function render(focus = true) {
+        const item = items[current];
+        const { kind, sources, values } = item;
+        const chosen = resolved.get(current);
+        const done = chosen !== undefined;
+        const allDone = resolved.size === items.length;
+        const label = (v) => format(kind, v);
+        el("count").textContent = resolved.size + " / " + items.length + " fixed";
+        el("progress").style.width = (resolved.size * 100) / items.length + "%";
+        el("cases").innerHTML = items
+          .map((it, i) => {
+            const fixed = resolved.has(i);
+            const [a, b] = it.values;
+            const detail = fixed
+              ? "Fixed · " + format(it.kind, resolved.get(i))
+              : it.kind === "price"
+                ? "$" + a + " vs $" + b
+                : a + " vs " + b + " days";
+            return (
+              '<button class="case" data-case="' +
+              i +
+              '" aria-current="' +
+              (current === i) +
+              '"><span class="num">0' +
+              (i + 1) +
+              "</span><span><b>" +
+              titles[it.kind][0] +
+              "</b><span>" +
+              detail +
+              "</span></span>" +
+              (fixed ? '<span class="done">' + icon("check") + "</span>" : current === i ? icon("arrow") : "") +
+              "</button>"
+            );
+          })
+          .join("");
+        el("artA").textContent = label(chosen ?? values[0]);
+        el("artB").textContent = label(chosen ?? values[1]);
+        el("sign").textContent = done ? "=" : "≠";
+        el("badge").setAttribute("fill", done ? "#186744" : "#bc351e");
+        const number = "Finding 0" + (current + 1) + " / 0" + items.length;
+        const tag = done ? "Fixed in sample" : preview !== null ? "Fix preview" : "Verified mismatch";
+        let title = titles[kind][1];
+        let desc = "Choose the correct value to see what would change.";
+        let body;
+        if (done) {
+          title = allDone ? "All three examples fixed." : "These pages now agree.";
+          desc =
+            "Each page now says " +
+            label(chosen) +
+            (kind === "price" ? " per month" : "") +
+            ". GapScout checked these edits against the sample pages.";
+          body =
+            '<div class="checked">' +
+            sources
+              .map(
+                (s) =>
+                  "<p><b>✓ " +
+                  pageNames[s.page] +
+                  "</b><span>" +
+                  quote(s.value === chosen ? s.quote : s.after, chosen) +
+                  "</span></p>",
+              )
+              .join("") +
+            '</div><div class="action"><button data-action="undo">Undo this fix</button><button class="btn primary" data-action="' +
+            (allDone ? 'reset">Start again' : 'next">Next finding ' + icon("arrow")) +
+            "</button></div>";
+        } else if (preview !== null) {
+          const changes = sources.filter((s) => s.value !== preview);
+          title = "Keep " + label(preview) + " across the site";
+          desc =
+            "Review " +
+            (changes.length === 1 ? "one change" : changes.length + " changes") +
+            " to the sample source. Only the value is replaced.";
+          body =
+            changes
+              .map(
+                (s) =>
+                  '<div class="diff"><div>' +
+                  esc(s.file) +
+                  " · line " +
+                  s.line +
+                  "</div><code><span>−</span>" +
+                  esc(s.quote) +
+                  "</code><code><span>+</span>" +
+                  esc(s.after) +
+                  "</code></div>",
+              )
+              .join("") +
+            '<div class="action"><button data-action="back">← Back to quotes</button><button class="btn primary" data-action="apply">Apply to sample ' +
+            icon("check") +
+            "</button></div>";
+        } else {
+          const pair = values.map((v) => sources.find((s) => s.value === v));
+          const more = sources.filter((s) => !pair.includes(s));
+          body =
+            '<div class="compare">' +
+            pair
+              .map(
+                (s, i) =>
+                  '<article class="choice"><div class="page">' +
+                  icon("doc") +
+                  pageNames[s.page] +
+                  " &nbsp;·&nbsp; " +
+                  esc(s.page) +
+                  "</div><blockquote>“" +
+                  quote(s.quote, s.value) +
+                  '”</blockquote><button class="btn" data-pick="' +
+                  i +
+                  '">Keep ' +
+                  label(s.value) +
+                  " " +
+                  icon("arrow") +
+                  "</button></article>",
+              )
+              .join("") +
+            "</div>" +
+            more
+              .map(
+                (s) =>
+                  '<p class="extra"><b class="path">Also on ' +
+                  esc(s.page) +
+                  "</b><span>“" +
+                  esc(s.quote) +
+                  "”</span></p>",
+              )
+              .join("");
+        }
+        el("panel").innerHTML =
+          '<div class="pad"><div class="between"><span class="chip">' +
+          icon(done ? "check" : "seal") +
+          tag +
+          '</span><span class="ordinal">' +
+          number +
+          '</span></div><h2 id="question" tabindex="-1">' +
+          title +
+          '</h2><p class="desc">' +
+          desc +
+          "</p>" +
+          body +
+          "</div><details><summary>" +
+          icon("seal") +
+          'Why GapScout flagged this</summary><div class="detail"><p><b>Comparison rule</b>' +
+          esc(item.rule) +
+          "</p><p><b>Context check · recorded model response</b>" +
+          esc(item.reason) +
+          "</p></div></details>";
+        if (focus) {
+          el("question").focus({ preventScroll: true });
+          const rect = el("panel").getBoundingClientRect();
+          if (rect.top < 0 || rect.top > window.innerHeight * 0.4) el("panel").scrollIntoView({ block: "start" });
+        }
+      }
+      function reset() {
+        current = 0;
+        preview = null;
+        resolved.clear();
+        render();
+        window.scrollTo(0, 0);
+      }
+      el("reset").onclick = reset;
+      el("help").onclick = () => el("about").showModal();
+      el("close").onclick = () => el("about").close();
+      el("cases").onclick = (event) => {
+        const button = event.target.closest("[data-case]");
+        if (!button) return;
+        current = Number(button.dataset.case);
+        preview = null;
+        render();
+      };
+      el("panel").onclick = (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        const { pick, action } = button.dataset;
+        if (pick !== undefined) preview = items[current].values[Number(pick)];
+        if (action === "back") preview = null;
+        if (action === "apply") {
+          resolved.set(current, preview);
+          preview = null;
+        }
+        if (action === "undo") resolved.delete(current);
+        if (action === "next") {
+          do current = (current + 1) % items.length;
+          while (resolved.has(current));
+        }
+        if (action === "reset") return reset();
+        render();
+      };
+      el("meta").innerHTML =
+        "<strong>Inside this sample</strong>" +
+        report.pages +
+        " pages · " +
+        report.claims +
+        " claims<br>Showing " +
+        items.length +
+        " of " +
+        report.findings +
+        " findings";
+      el("aboutScan").textContent =
+        "This is a replay of a scan of " +
+        report.name +
+        ", a fictional SaaS site. GapScout read " +
+        report.pages +
+        " pages and extracted " +
+        report.claims +
+        " claims. You can explore three of its " +
+        report.findings +
+        " findings here.";
+      render(false);
+    </script>
+  </body>
+</html>
